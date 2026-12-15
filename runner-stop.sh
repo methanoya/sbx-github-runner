@@ -5,9 +5,15 @@
 cd "$(dirname "$0")" || exit 1
 PID=$(cat .loop.pid 2>/dev/null)
 if [ -n "$PID" ] && grep -qa runner-loop.sh "/proc/$PID/cmdline" 2>/dev/null; then
-  kill -- -"$PID" && echo "stopped (process group $PID)" \
-    && echo "$(date -u +%FT%TZ) runner stopped by runner-stop.sh" >>runner.log
+  if kill -- -"$PID"; then
+    echo "stopped (process group $PID)"
+    echo "$(date -u +%FT%TZ) runner stopped by runner-stop.sh" >>runner.log
+    rm -f .loop.pid
+  else
+    echo "failed to stop process group $PID" >&2
+    exit 1
+  fi
 else
   echo "not running"
+  rm -f .loop.pid
 fi
-rm -f .loop.pid
