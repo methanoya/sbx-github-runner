@@ -1,0 +1,15 @@
+# Whitelist: only the sandbox glue + docs. Never commit the runner package,
+# its identity (.runner, .credentials*), runner.env, .env/.path, logs or _work/.
+/*
+/.*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/SANDBOX.md
+!/runner.env.example
+!/register.sh
+!/install-autostart.sh
+!/runner-start.sh
+!/runner-stop.sh
+!/runner-loop.sh
+!/runner-console.py
