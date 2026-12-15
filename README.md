@@ -101,10 +101,10 @@ All the following steps run **inside the sandbox**, in `/path/to/runner`.
 **3. Add the runner package.** The checksum is the official one from the
 [v2.339.0 release](https://github.com/actions/runner/releases/tag/v2.339.0).
 
-    curl -fLO https://github.com/actions/runner/releases/download/v2.339.0/actions-runner-linux-x64-2.339.0.tar.gz
-    echo "f0838d46be1acab720e7d01fdb60ff7b3b5b6c763c3de9d045aadfcbbb4a1599  actions-runner-linux-x64-2.339.0.tar.gz" | sha256sum -c
-    tar xzf actions-runner-linux-x64-2.339.0.tar.gz && rm actions-runner-linux-x64-2.339.0.tar.gz
-    rm -f run-helper.cmd.template    # Windows only
+    curl -fLO https://github.com/actions/runner/releases/download/v2.339.0/actions-runner-linux-x64-2.339.0.tar.gz \
+      && echo "f0838d46be1acab720e7d01fdb60ff7b3b5b6c763c3de9d045aadfcbbb4a1599  actions-runner-linux-x64-2.339.0.tar.gz" | sha256sum -c \
+      && tar xzf actions-runner-linux-x64-2.339.0.tar.gz && rm actions-runner-linux-x64-2.339.0.tar.gz \
+      && rm -f run-helper.cmd.template    # Windows only
 
 The archive contains none of this repo's files, so nothing gets overwritten, and `.gitignore` keeps it out of git.
 
@@ -112,8 +112,9 @@ The archive contains none of this repo's files, so nothing gets overwritten, and
 
     ./register.sh <registration-token>
 
-It registers with the settings from `runner.env`. The token goes in through an environment variable,
-so it doesn't show in `ps`.
+It registers with the settings from `runner.env`. The token reaches the runner through an environment
+variable, not the runner's command line. `./register.sh <token>` itself still shows the token in `ps`
+and in shell history while it runs. To avoid that, use `RUNNER_REG_TOKEN=<registration-token> ./register.sh`.
 
 **5. Enable autostart.** This starts the runner now and whenever the sandbox starts:
 
@@ -243,11 +244,23 @@ Needed if the runner was removed on GitHub (e.g. after 14+ days offline), or to 
 
 ## Updating the runner
 
-Stop it, repeat step 3 with the new version and its checksum, and start it again. The registration files
-are kept, so there's no need to register again. Self-update is off (`--disableupdate`) on purpose.
+Keep the runner from coming back in the middle of the replacement, then repeat step 3 with the new
+version and its checksum, and start it again:
+
+    touch .autostart-disabled; ./runner-stop.sh
+    # step 3
+    rm .autostart-disabled; ./runner-start.sh
+
+The registration files are kept, so there's no need to register again. Self-update is off
+(`--disableupdate`) on purpose.
 
 ## Moving the folder or removing everything
 
 The path is only in `/etc/sandbox-persistent.sh`. After moving the folder, run `./install-autostart.sh` from
-the new place, and remove the old block by hand or with `--remove` before moving. To uninstall: stop it,
-`./install-autostart.sh --remove`, then remove the runner on GitHub (Settings → Actions → Runners).
+the new place, and remove the old block by hand or with `--remove` before moving. To uninstall, stop it
+first or the next shell starts it again, including while `--remove` runs:
+
+    touch .autostart-disabled; ./runner-stop.sh
+    ./install-autostart.sh --remove
+
+Then remove the runner on GitHub (Settings → Actions → Runners).

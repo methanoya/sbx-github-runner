@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 : "${RUNNER_LABELS:=self-hosted,linux,x64}"
 TOKEN=${1:-${RUNNER_REG_TOKEN:-}}
 [ -n "$TOKEN" ] || { echo "usage: $0 <registration-token>" >&2; exit 1; }
-[ -x bin/Runner.Listener ] || { echo "runner package missing: see README.md, Install step 2" >&2; exit 1; }
+[ -x bin/Runner.Listener ] || { echo "runner package missing: see README.md, Install step 3" >&2; exit 1; }
 
 # config.sh refuses to run without libicu, so call what it would run. The token goes in through
 # the runner's ACTIONS_RUNNER_INPUT_* environment variable, so it doesn't show up in `ps`.
