@@ -27,9 +27,9 @@ block=$(cat <<EOF
 $BEGIN
 if [ -n "\${BASH_VERSION:-}" ] && [ ! -e "$DIR/.autostart-disabled" ]; then
   _sgr_p=; unset _sgr_c
-  [ -r "$DIR/.loop.pid" ] && read -r _sgr_p <"$DIR/.loop.pid"
-  [ -n "\$_sgr_p" ] && mapfile -d '' _sgr_c <"/proc/\$_sgr_p/cmdline" 2>/dev/null
-  [[ "\${_sgr_c[*]}" == *runner-loop.sh* ]] || BASH_ENV= "$DIR/runner-start.sh" >/dev/null 2>&1
+  [ -s "$DIR/.loop.pid" ] && read -r _sgr_p <"$DIR/.loop.pid" || true
+  [ -n "\$_sgr_p" ] && [ -e "/proc/\$_sgr_p/cmdline" ] && mapfile -d '' _sgr_c 2>/dev/null <"/proc/\$_sgr_p/cmdline" || true
+  [[ "\${_sgr_c[*]}" == *runner-loop.sh* ]] || BASH_ENV= "$DIR/runner-start.sh" >/dev/null 2>&1 || true
   unset _sgr_p _sgr_c
   # Runner console: in the terminal of \`sbx run\` (an interactive login shell), run runner-console.py
   # once, at the first prompt; Ctrl-C gives the shell. Hooked on the prompt, not run here, so Ctrl-C

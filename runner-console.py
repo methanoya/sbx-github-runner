@@ -78,7 +78,10 @@ class Job:
             if n and not self.name: self.name = n.group(1)
         if "Processing step: DisplayName=" in line:
             self.header()
-            self.step = re.search(r"DisplayName='(.*)'", line).group(1)
+            found = re.search(r"DisplayName='(.*)'", line)
+            if not found:
+                return
+            self.step = found.group(1)
             self.step_t = self.ts
             say(self.ts, f"  ▸ {self.step}")
         elif "StepsRunner] Step result:" in line:
@@ -122,9 +125,16 @@ class Job:
         for l in lines: self.feed(l)
 
 
+def _mtime(path):
+    try:
+        return os.path.getmtime(path)
+    except OSError:
+        return -1
+
+
 def failed_output(n=12):
     """Last lines of the newest step log page (best effort: pages are uploaded and removed)."""
-    pages = sorted(glob.glob(os.path.join(DIR, "_diag/pages/*.log")), key=os.path.getmtime)
+    pages = sorted(glob.glob(os.path.join(DIR, "_diag/pages/*.log")), key=_mtime)
     for p in reversed(pages):
         try: lines = open(p, encoding="utf-8-sig", errors="replace").read().splitlines()
         except OSError: continue
@@ -139,12 +149,22 @@ def newest_worker():
     return w[-1] if w else None
 
 
-def worker_running():
+def proc_running(name):
+    """True if this folder's bin/<name> is running (argv0, not any cmdline that mentions it)."""
+    exe = os.path.realpath(os.path.join(DIR, "bin", name))
     for p in glob.glob("/proc/[0-9]*/cmdline"):
         try:
-            if b"Runner.Worker" in open(p, "rb").read(): return True
-        except OSError: pass
+            with open(p, "rb") as f:
+                argv0 = f.read().split(b"\0", 1)[0].decode(errors="replace")
+        except OSError:
+            continue
+        if argv0 and os.path.realpath(argv0) == exe:
+            return True
     return False
+
+
+def worker_running():
+    return proc_running("Runner.Worker")
 
 
 def status_header():
@@ -154,9 +174,7 @@ def status_header():
             m = re.match(r"^\s*(\w+)=\"?([^\"#]*?)\"?\s*(#.*)?$", l)
             if m: env[m.group(1)] = m.group(2)
     except OSError: pass
-    up = any(b"Runner.Listener" in open(p, "rb").read() for p in glob.glob("/proc/[0-9]*/cmdline")
-             if os.access(p, os.R_OK))
-    state = green("listener running") if up else red("listener NOT running")
+    state = green("listener running") if proc_running("Runner.Listener") else red("listener NOT running")
     print(bold(f"== GitHub runner {env.get('RUNNER_NAME', '?')} for {env.get('GITHUB_REPO', '?')}: ") + state, flush=True)
     print(dim(f"   {DIR}   (Ctrl-C for the shell; again: {DIR}/runner-console.py)"), flush=True)
 
@@ -187,7 +205,10 @@ def main():
         else:
             last = [l for l in lines if "completed with result" in l]
             if last: say(None, dim("last job: " + last[-1].split(": ", 1)[1]))
-            job.pos = os.path.getsize(w)
+            try:
+                job.pos = os.path.getsize(w)
+            except OSError:
+                job.pos = 0
             job.done = True
     if once: return
     while True:
