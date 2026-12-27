@@ -88,7 +88,7 @@ response is an HTTP 403 explaining why. Inspect and allow on the host:
 
 All the following steps run **inside the sandbox**, in `/path/to/runner`.
 
-## Install the runner (inside the sandbox)
+## Install the runner (inside the running sandbox)
 
 **1. Get a registration token** (see [Tokens](#tokens)). It expires 1 hour after it's created.
 
@@ -123,6 +123,8 @@ and in shell history while it runs. To avoid that, use `RUNNER_REG_TOKEN=<regist
 **6. Check**: `runner.log` should end with `Listening for Jobs`, and the runner should show as Idle under the
 repo's Settings → Actions → Runners. Use it from a workflow in that repo with labels from `RUNNER_LABELS`, e.g.
 `runs-on: [self-hosted, sandbox]`. SANDBOX.md, problem 6, shows how to test on a throwaway branch.
+
+**7. Screen log.** Exit the sandbox and enter again by `sbx run --name <sandbox-name>`
 
 ## Tokens
 
