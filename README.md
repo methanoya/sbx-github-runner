@@ -32,7 +32,7 @@ registration live on the host's disk and survive the sandbox being stopped or re
 **A. Get this repo** into the folder that will become the runner folder. Do this on the host, which has
 your SSH key; the sandbox doesn't need one.
 
-    git clone -b beginning git@github.com:methanoya/sbx-github-runner.git /path/to/runner
+    git clone git@github.com:methanoya/sbx-github-runner.git /path/to/runner
     cd /path/to/runner
 
 **B. Create and start the sandbox** from that folder:
