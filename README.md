@@ -77,8 +77,7 @@ It must print `Requires authentication`.
 **D. Allow the network traffic the runner needs.** Outbound traffic is filtered by sbx's network policy.
 The runner and typical jobs need at least:
 
-    github.com, api.github.com, codeload.github.com, *.actions.githubusercontent.com,
-    objects.githubusercontent.com, release-assets.githubusercontent.com, *.blob.core.windows.net
+    github.com,api.github.com,codeload.github.com,*.actions.githubusercontent.com,objects.githubusercontent.com,release-assets.githubusercontent.com,*.blob.core.windows.net
 
 These cover registration, picking up jobs, checkout, actions downloads, logs, artifacts and cache. Add
 whatever your jobs pull from, e.g. a container registry or package mirrors. If a request is blocked, the
